@@ -34,8 +34,13 @@ jobs:
       - name: Check container startup and storage
         run: |
           docker compose up --build -d
-          curl --fail --silent --show-error --retry 6 --retry-connrefused http://127.0.0.1:8080/studio > /dev/null
-          curl --fail --silent --show-error http://127.0.0.1:8080/api/workspace?summary=1 > /dev/null
+          # Docker can reset connections while the app initializes SQLite.
+          curl --fail --silent --show-error --max-time 5 --retry 15 --retry-delay 1 --retry-all-errors \
+            --output /dev/null http://127.0.0.1:8080/studio
+          curl --fail --silent --show-error --max-time 5 --output /dev/null 'http://127.0.0.1:8080/api/workspace?summary=1'
+      - name: Show container diagnostics
+        if: failure()
+        run: docker compose logs --no-color --tail 50
       - name: Stop test container
         if: always()
         run: docker compose down -v
