@@ -1,0 +1,36 @@
+.selection-edit [hidden] { display: none !important; }
+.selection-edit:has([data-visual-edit]:not([hidden])) {
+  width: min(540px, 100% - 28px);
+  padding: 10px 14px 14px;
+  max-height: min(420px, 58dvh);
+  overflow: auto;
+}
+.selection-edit [data-pick="parent"]:disabled { display: none; }
+.selection-edit [data-pick="design"] { min-height: 27px; font-size: 12px; padding: 4px 8px; }
+.selection-edit [data-pick="design"] svg { width: 13px; height: 13px; }
+.selection-edit [data-visual-edit] { display: grid; gap: 12px; margin: 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); min-inline-size: 0; }
+.selection-edit .ve-row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.selection-edit [data-visual-edit] label { display: grid; min-width: 0; flex: 1 0 76px; gap: 5px; font-size: 11px; color: var(--muted); }
+.selection-edit [data-visual-edit] .ve-weight { flex-grow: 1.45; flex-basis: 111px; }
+.selection-edit [data-visual-edit] :is(select,textarea,.ve-size,.ve-color) {
+  display: flex; width: 100%; min-width: 0; align-items: center; min-height: 34px; background: #24242a;
+  color: var(--text); border: 1px solid #41414a; border-radius: 5px; font-size: 13px; line-height: 1.4; padding: 6px 9px;
+}
+.selection-edit [data-visual-edit] :is(select,textarea) { font: inherit; font-size: 13px; }
+.selection-edit [data-visual-edit] textarea { resize: vertical; max-height: 100px; line-height: 1.45; }
+.selection-edit [data-visual-edit] input { padding: 0; border: 0; background: none; border-radius: 1px; font-size: 13px; width: 100%; }
+.selection-edit .ve-size small { font-size: 11px; color: var(--muted); }
+.selection-edit .ve-color { cursor: pointer; gap: 8px; }
+.selection-edit .ve-color code { font: 12px ui-monospace, monospace; }
+.selection-edit [data-visual-edit] input[type="color"] { flex: 0 0 19px; width: 19px; height: 19px; cursor: pointer; }
+.selection-edit .ve-color input::-webkit-color-swatch-wrapper { padding: 0; }
+.selection-edit .ve-color input::-webkit-color-swatch { border: 1px solid #ffffff33; border-radius: 3px; }
+.ve-actions { display: flex; justify-content: end; gap: 8px; }
+.selection-edit .ve-actions button { min-height: 34px; padding-inline: 16px; }
+@media (max-width: 520px) {
+  .selection-edit:has([data-visual-edit]:not([hidden])) { bottom: 10px; max-height: 53dvh; }
+  .selection-edit [data-visual-edit] :is(.ve-weight,label) { flex-basis: 40%; }
+  .selection-edit .ve-row { gap: 8px; }
+  .selection-edit .ve-actions { width: 100%; }
+  .selection-edit .ve-actions button { flex: 1; min-height: 38px; justify-content: center; }
+}

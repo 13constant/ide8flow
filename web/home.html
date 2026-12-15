@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18181d">
+  <meta name="description" content="Design app frontends, websites, and UI components with ide8flow. Start with a prompt and edit, preview, and export the result.">
+  <title>ide8flow — From imagination to interface.</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/ide8flow.svg">
+  <link rel="stylesheet" href="/assets/home.css"><link rel="stylesheet" href="/assets/image-input.css">
+  <script type="module" src="/assets/home.js"></script>
+</head>
+<body>
+  <header class="site-head">
+    <a href="/" class="brand" aria-label="ide8flow home"><i data-icon="ide8flow"></i>ide8flow</a>
+    <nav aria-label="Main navigation">
+      <a href="#workflow">How it works</a>
+      <a class="studio-link" href="/studio">Open Studio <i data-icon="arrowUpRight"></i></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="intro-title">
+      <h1 id="intro-title">From imagination <em>to interface.</em></h1>
+      <p>Describe a website, app or component. Shape every screen in Studio.</p>
+      <form id="first-brief" method="get" action="/studio">
+        <input type="hidden" name="start" value="design">
+        <label for="home-brief" class="sr-only">Design brief</label>
+        <textarea id="home-brief" rows="4" placeholder="What are you designing, and who is it for?"></textarea>
+        <div id="brief-images"></div>
+        <div class="pages" id="page-options" hidden>
+          <label for="page-names">Pages</label>
+          <input id="page-names" placeholder="Separate names with commas" autocomplete="off">
+          <button type="button" id="remove-pages" title="Remove page list" aria-label="Remove page list"><i data-icon="close"></i></button>
+        </div>
+        <div class="form-actions">
+          <input type="file" id="import-file" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
+          <button type="button" id="import-brief" aria-label="Import brief" title="Import a text or Markdown file"><i data-icon="attach"></i><span>Import brief</span></button>
+          <button type="button" id="attach-image" class="attach-image" aria-label="Attach reference images" title="Attach reference images or paste a screenshot"><i data-icon="image"></i><span>Image</span></button>
+          <button type="button" id="add-pages" aria-controls="page-options" aria-expanded="false"><i data-icon="layers"></i>Add pages</button>
+          <label class="home-research" title="Optional web research uses OpenRouter credits"><i data-icon="search"></i><span>Research</span>
+            <select id="home-research" aria-label="Web research"><option value="auto">Auto</option><option value="deep">Deep</option><option value="off">Off</option></select>
+          </label>
+          <button class="primary" type="submit" aria-keyshortcuts="Control+Enter Meta+Enter">Design in Studio <i data-icon="arrowUpRight"></i></button>
+        </div>
+      </form>
+      <div class="brief-meta"><span id="brief-status" role="status"></span><a id="blank-project" href="/studio?start=blank"><i data-icon="plus"></i>Start blank</a></div>
+    </section>
+
+    <section class="projects" aria-labelledby="projects-title" hidden>
+      <div class="row">
+        <h2 id="projects-title">Recent projects</h2>
+        <label class="project-search"><i data-icon="search"></i><input type="search" id="find-project" placeholder="Find a project" aria-label="Find a project"></label>
+      </div>
+      <div id="project-list"></div>
+      <button id="show-projects" type="button" hidden></button>
+    </section>
+    <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">How it works</h2>
+      <details>
+        <summary><i data-icon="layers"></i>Design a connected flow <i data-icon="chevron"></i></summary>
+        <p>Write a brief, import a text or Markdown file, or attach a screenshot for a model with image input. Use Add pages if you know the exact screens you need. Auto researches relevant design patterns, Deep also investigates visual choices, and Off skips search. Web searches use OpenRouter credits. Choose Design in Studio, name your project, and configure your model. To work without AI, choose Start blank and then Build by hand. Follow the plan and each saved screen in Generation activity.</p>
+      </details>
+      <details>
+        <summary><i data-icon="cursor"></i>Edit a word, a section or a whole page <i data-icon="chevron"></i></summary>
+        <p>Double-click a screen to open it. Highlight text or select an element to ask for a specific change. You can also edit the HTML and CSS directly, then use Preview to try the links between pages.</p>
+      </details>
+      <details id="agent-access">
+        <summary><i data-icon="users"></i>Invite people and connect agents <i data-icon="chevron"></i></summary>
+        <p>In Studio, open Collaborate to invite a teammate or create a project key for an agent. Choose view or edit access, review changes in Activity and revoke access when the work is done.</p>
+        <div class="api-example">
+          <code id="example-request"></code>
+          <button id="copy-example" type="button" aria-label="Copy request" title="Copy request"><i data-icon="copy"></i></button>
+        </div>
+        <p id="copy-status" role="status">Replace YOUR_PROJECT_KEY with your key to read the project.</p>
+      </details>
+      <details>
+        <summary><i data-icon="export"></i>Share a preview or export your code <i data-icon="chevron"></i></summary>
+        <p>Share creates a preview link you can revoke. Export downloads a linked frontend ZIP, a standalone HTML page, or your design tokens.</p>
+      </details>
+    </section>
+  </main>
+  <footer class="site-foot">
+    <span>© 2026 ide8flow</span>
+    <a href="https://github.com/13constant/ide8flow" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="/terms">Terms</a>
+    <a href="/privacy">Privacy</a>
+  </footer>
+</body>
+</html>

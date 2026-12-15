@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ide8flow · Capacity and running costs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#202726;background:#fbfbf8;font:16px/1.6 system-ui,sans-serif;--muted:#53615e;--accent:#086049;--line:#d7ddd9}
+main{width:min(956px,92%);margin:auto;padding:32px 0 60px}
+header,nav,.readout{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:660;font-size:20px;letter-spacing:-.04em}
+nav,small,.note{font-size:14px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+h1,h2{letter-spacing:-.034em;line-height:1.22;font-weight:610}
+h1{text-wrap:balance;font-size:clamp(29px,4vw,40px);max-width:730px;margin:14px 0}
+h2{font-size:25px;margin:0 0 14px}
+h3{font-size:16px;margin:20px 0 8px}
+p{max-width:80ch;margin:10px 0}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.lead{color:var(--muted);font-size:18px;max-width:69ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.grid>*{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;font-weight:550;color:var(--muted)}
+tbody th{font-weight:500}
+tr.focus{background:#e6f2eb;color:#074d3a}
+label{display:flex;flex-direction:column;font-size:14px;font-weight:500;gap:5px;min-width:0}
+input,select,button{font:inherit;font-variant-numeric:tabular-nums;padding:8px;border:1px solid #a0aca6;background:white;color:inherit;border-radius:5px;min-width:0;width:100%;height:42px}
+:focus-visible{outline:3px solid #29705f;outline-offset:2px}
+button{width:auto;cursor:pointer;padding:5px 13px;background:transparent;font-size:14px;height:36px}
+button:hover{background:#e6f2eb}
+form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:22px 0}
+.wide{grid-column:span 2}
+.readout{padding:20px 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums;justify-content:space-between}
+.readout output{display:block;font-size:23px;font-weight:550;line-height:1.35;overflow-wrap:anywhere}
+#total{color:var(--accent)}
+summary{cursor:pointer;color:var(--accent);margin-top:16px}
+li{max-width:78ch;margin:10px 0}
+ul,ol{padding-left:20px}
+code{overflow-wrap:anywhere}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:8px}form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}main{padding:20px 0}section{padding:24px 0}nav{gap:12px}.readout{display:grid;grid-template-columns:1fr 1fr}.readout output{font-size:20px}h3{margin-top:12px}table{font-size:14px}th,td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 32 32" width="29" height="29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M16 2v28M4 9l24 14M4 17L28 8M4 24l24-9"/></svg>ide8flow</div><nav><a href="#tests">Capacity</a><a href="#budget">Monthly costs</a><a href="capacity.csv" download>Raw CSV ↓</a></nav></header>
+<section>
+<small>Engineering report &nbsp; / &nbsp; 15 December 2026</small>
+<h1>How many people can edit while AI builds pages?</h1>
+<p class="lead">Test 100 active editors and eight simultaneous generations on the two-vCPU plan. In two local trials at this load, 95% of saves took about 87 ms or less. At 500 editors, that number reached 5.1 seconds.</p>
+<p>Keep four workers on the one-vCPU plan. Start the larger server at the same setting and try eight after measuring it on the actual VPS. The Windows tests used CPU affinity, a soft memory target and a simulated model. Shared CPU, disk speed and OpenRouter quotas can change the result.</p>
+</section>
+<section id="tests">
+<h2>Where saving slowed down</h2>
+<p>Each editor changed a screen every five seconds. At 100 editors that schedules 20 saves a second, in addition to AI saving each completed page. These tables show the 95th percentile of save time, including delays from earlier work.</p>
+<div class="grid">
+<div><h3>100 editors · AI jobs arriving within 1 s</h3>
+<table><thead><tr><th>AI jobs</th><th>1 CPU</th><th>2 CPUs</th></tr></thead>
+<tbody>
+<tr><th>4</th><td>68 ms</td><td>57 ms</td></tr>
+<tr class="focus"><th>8</th><td>93 ms</td><td>87 ms</td></tr>
+<tr><th>16</th><td>334 ms</td><td>248 ms</td></tr>
+<tr><th>32</th><td>811 ms</td><td>1.34 s</td></tr>
+<tr><th>64</th><td>2.73 s</td><td>1.23 s</td></tr>
+<tr><th>128</th><td>7.40 s</td><td>3.26 s</td></tr>
+</tbody></table>
+<p class="note">First 10-second trial at each setting, with one slot per job. At 16 jobs a repeat reached 923 ms on one CPU and 82 ms on two. Short bursts varied substantially.</p>
+</div>
+<div><h3>2 CPUs · eight simultaneous jobs</h3>
+<table><thead><tr><th>Editors</th><th>10 s trial</th><th>20 s trial</th></tr></thead>
+<tbody>
+<tr class="focus"><th>100</th><td>87 ms</td><td>87 ms</td></tr>
+<tr><th>150</th><td>269 ms</td><td>898 ms</td></tr>
+<tr><th>200</th><td>1.03 s</td><td>605 ms</td></tr>
+<tr><th>300</th><td>1.59 s</td><td>513 ms</td></tr>
+<tr><th>400</th><td>396 ms</td><td>—</td></tr>
+<tr><th>500</th><td>—</td><td>5.12 s</td></tr>
+</tbody></table>
+<p class="note">A dash marks an untested case. Each trial used 46 KiB pages. A separate 15-second run with 100 editors and 100 KiB pages measured 98 ms.</p>
+</div></div>
+<h3>A longer test with steady arrivals</h3>
+<p>With 100 editors saving over 100 seconds on two CPUs, 80 jobs arrived over 90 seconds and all finished. Eight slots kept 95% of 2,000 scheduled saves within <strong>158 ms</strong>. Of the 80 jobs, 71 saw the queue. At the 95th percentile the first page took 6.0 seconds and the four-page flow took 12.2 seconds. A queue can grow even when the average server CPU is low.</p>
+<p>On one CPU with four slots, 100 editors and 40 jobs over 90 seconds, the 95th-percentile save took 845 ms. With 50 editors and 30 jobs over 67.5 seconds it took 48 ms. These trials used the same job arrival rate of about one every 2.25 seconds. The two-CPU trial used twice that rate.</p>
+<h3>What happens when more people generate?</h3>
+<p>With eight slots and 24 jobs arriving within one second, 16 jobs waited. On two CPUs the 95th-percentile save took 61 ms. The first page took 20.4 seconds at the 95th percentile, up from 3.0 seconds with just eight jobs. Those times include the artificial model delay. Actual model speed and rate limits set your production wait times.</p>
+<p>In another two-CPU run, 32 jobs spread over nine seconds saw a 50 ms save time at the 95th percentile. The one-second burst reached 1.34 seconds. These runs used different observation windows, and spreading jobs also performed worse in a one-CPU trial. Measure before changing how jobs start.</p>
+<details>
+<summary>Test setup, data columns and limitations</summary>
+<p>In all 38 runs, 19,450 edits and 990 simulated four-page generations completed with zero reported request failures. The important limit was how long people had to wait.</p>
+<p>Test server on Windows, Ryzen 7 7445HS, restricted to one or two logical CPUs with a Go memory target of 1,200 or 2,600 MiB. Neither the operating system nor disk was restricted to VPS specifications. At 128 jobs on two CPUs the server reached 161 MiB of resident memory. Long-lived production projects, the OS and filesystem cache need additional space.</p>
+<p>The load generator and a local HTTP streaming provider ran outside the server process. Every editor opened an event stream, changed one screen in a separate eight-page project every five seconds and reloaded the project about once every three saves. Each generator used another project and performed a simulated research request, a planning request and four sequential page requests. Generation used real application validation, HTML storage and SQLite saves. The usual simulated page time was two seconds. No paid API calls were made.</p>
+<p>This measures HTTP and storage work. Shared-project conflicts, image-heavy projects, real internet delays, signups, remote model behavior, browser rendering, production backups and sustained multi-day loads need separate tests.</p>
+<p>In the <a href="capacity.csv">CSV</a>, save95 and read95 are milliseconds. first95 and flow95 are seconds from scheduled submission to the first page and final result. A zero percentile with zero samples means no measurement. pageMs and spreadMs are simulated page time and job arrival window. editSeconds is the scheduled editing period. seconds is elapsed time. CPU is average percent of one logical CPU. rss is peak server memory in MiB. pin and profile mark affinity and profiling. active counts peak in-flight requests including waiters. upstream measures peak simultaneous provider calls. queued counts jobs that received a wait event.</p>
+</details>
+</section>
+<section>
+<h2>Protect editing first</h2>
+<p>The one-CPU profile with 32 jobs showed roughly 38 seconds of combined waiting across concurrent requests in the database update path over 12 seconds of wall time. Human edits and AI page checkpoints compete for one SQLite writer. Larger disks alone cannot solve that contention.</p>
+<ol>
+<li><strong>Give saves priority.</strong> <a href="https://sre.google/sre-book/handling-overload/">Google SRE</a> classifies requests by importance. For ide8flow, reserve capacity for interactive saves and let lower-priority background work wait briefly.</li>
+<li><strong>Control the queue.</strong> <a href="https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/">Amazon</a> describes using backpressure and priority to control a backlog. Show wait time, let people cancel, and avoid letting one workspace occupy every slot.</li>
+<li><strong>Adjust concurrency from measurements.</strong> <a href="https://github.com/Netflix/concurrency-limits">Netflix’s Gradient2</a> compares short and long latency trends. Track local write wait and save latency separately from model speed. Reduce new starts if saves slow down.</li>
+</ol>
+<p class="note">These are recommendations. The app currently queues work at a fixed worker count. A possible next change is to write a durable record of pending file updates in the database transaction and sync files after commit. Test recovery after a crash before changing that behavior.</p>
+<h3>How far will 150 GB go?</h3>
+<p>A batch of 16 generated four-page projects used 11.1 MB across 946 files, about 14.0 MB when each is rounded to 4 KiB. That is roughly 0.88 MB per synthetic project. If 100 GB is available for projects, plan for 10,000 projects at 10 MB each or 2,000 at 50 MB each. Measure uploaded assets and revision history, watch free file counts and budget separately for off-server backups.</p>
+</section>
+<section id="budget">
+<h2>Monthly cost calculator</h2>
+<p>Change the assumptions to fit your VPS quote and OpenRouter receipts. The example covers a small private beta. It assumes one research search and 100,000 input and 60,000 output tokens across a complete four-page project, including planning and reasoning. These are illustrative token counts.</p>
+<form id="scenario">
+<label class="wide">Who pays for generation?
+<select name="plan">
+<option value="flash">You · DeepSeek V4 Flash 0731</option>
+<option value="mini">You · GPT-4.1 mini</option>
+<option value="own">Users · Their own OpenRouter keys</option>
+</select></label>
+<label>Projects per month<input type="number" required min="0" name="runs" value="1000"></label>
+<label>Research per project<select name="research"><option value="0">Off</option><option value="1" selected>Auto · 1 search</option><option value="2">Deep · 2 searches</option></select></label>
+<label>Input tokens per project<input type="number" required min="0" name="inTokens" value="100000"></label>
+<label>Output tokens per project<input type="number" required min="0" name="outTokens" value="60000"></label>
+<label>VPS in USD<input type="number" required min="0" step=".01" name="serverCost" value="10"></label>
+<label>Other fixed costs in USD<input type="number" required min="0" step=".01" name="otherCost" value="5"></label>
+</form>
+<div class="readout" aria-live="polite">
+<div><small>AI per project</small><output id="per"></output></div>
+<div><small>AI per month</small><output id="ai"></output></div>
+<div><small>Fixed per month</small><output id="fixed"></output></div>
+<div><small>Your monthly total</small><output id="total"></output></div>
+<button type="reset" form="scenario">Reset</button>
+</div>
+<noscript>Enable JavaScript for the calculator. With $15 fixed costs and 1,000 projects the monthly total is $44.31 for DeepSeek, $165.87 for GPT-4.1 mini or $15 with user-funded keys.</noscript>
+<p class="note" id="scope"></p>
+<p class="note">Rates per million input and output tokens are $0.0458 and $0.27 for <a href="https://openrouter.ai/deepseek/deepseek-v4-flash-20260731">DeepSeek V4 Flash 0731</a>, or $0.40 and $1.60 for <a href="https://openrouter.ai/openai/gpt-4.1-mini">GPT-4.1 mini</a>. The calculator adds $0.007 per <a href="https://openrouter.ai/docs/guides/features/plugins/web-search">Exa Auto search</a> and budgets <a href="https://openrouter.ai/pricing">5.5% for funding OpenRouter credits</a>. Provider routing, retries, extra edits, minimum fees and cached tokens may change the bill.</p>
+<p class="note">The $10 VPS and $5 domain and backup allowance are placeholders. Use the actual monthly price, including any renewal increases. The estimate excludes labor, tax, payment processing, support, paid marketing and any additional services such as paid moderation.</p>
+</section>
+
+</main>
+<script>
+const form = document.getElementById("scenario");
+const usd = digits => new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",minimumFractionDigits:digits,maximumFractionDigits:digits});
+const money = usd(2), unit = usd(4);
+function calculate() {
+  const f = form.elements;
+  const own = f.plan.value === "own";
+  for (const el of [f.inTokens, f.outTokens, f.runs, f.research]) el.disabled = own;
+  const [inRate, outRate] = f.plan.value === "flash" ? [.0458, .27] : [.40, 1.60];
+  const per = own ? 0 : ((f.inTokens.valueAsNumber * inRate + f.outTokens.valueAsNumber * outRate) / 1e6 + Number(f.research.value) * .007) * 1.055;
+  const ai = own ? 0 : per * f.runs.valueAsNumber;
+  const fixed = f.serverCost.valueAsNumber + f.otherCost.valueAsNumber;
+  const total = fixed + ai;
+  const valid = form.checkValidity() && Number.isFinite(total);
+  for (const [key, value] of Object.entries({per, ai, fixed, total})) {
+    document.getElementById(key).value = valid ? (key === "per" ? unit : money).format(value) : "—";
+  }
+  document.getElementById("scope").textContent = !valid ? "Check the values above. Costs must be positive or zero and counts must be whole numbers." : own ? "Users pay their model and web search charges directly. Your estimate covers fixed costs." : "Totals use the full per-project amount before rounding. Enter your average total token usage across all calls for each project.";
+}
+form.addEventListener("input", calculate);
+form.addEventListener("reset", () => setTimeout(calculate, 0));
+form.addEventListener("submit", event => event.preventDefault());
+calculate();
+</script>
+</body>
+</html>

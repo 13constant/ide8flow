@@ -1,0 +1,17 @@
+.reference-strip:empty, .selection-edit .reference-strip:empty { display: none; }
+.reference-strip { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 11px; line-height: 1.4; margin: 9px 0; max-height: 118px; overflow: auto; }
+.reference-strip button { position: relative; padding: 0; height: 46px; width: 56px; border: 1px solid #8886; border-radius: 5px; overflow: hidden; }
+.reference-strip img { width: 100%; height: 100%; object-fit: cover; }
+.reference-strip button i, .reference-strip button svg { position: absolute; top: 0; right: 0; width: 17px; height: 17px; background: #111b; color: white; padding: 1px; }
+.reference-strip span { flex: 1 1 112px; }
+.image-error { color: var(--error,#ffaba7); }
+.drop-reference { outline: 2px solid #bda4fd; }
+#composer .attach-image { padding: 6px; border-radius: 5px; }
+#composer .attach-image:hover { background: #ffffff14; color: var(--text); }
+#composer .attach-image i { width: 16px; height: 16px; }
+.vision-filter { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); }
+.vision-filter input { accent-color: var(--purple); }
+.selection-edit:has([data-ai-edit][hidden]) .reference-strip { display:none; }
+@media(max-width:750px) { #attach-image span { display:none; } }
+@media(max-width:540px) { #composer [data-action="brief-help"] { display:none; } .selection-edit [data-ai-edit] .button { font-size:11px; padding-inline:6px; } }
+@media(max-width:430px) { .form-actions .home-research span { display:none; } }

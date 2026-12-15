@@ -1,0 +1,25 @@
+ide8flow
+Copyright 2026 ide8flow contributors
+
+The ide8flow application is licensed under the Apache License, Version 2.0.
+
+The agent kit includes these adaptations. Each adapted skill records its
+source and changes. Copies of the licenses are in agentkit/.agents/licenses/
+in this repository and .agents/licenses/ in project exports.
+
+Stitch Skills, Google Labs
+https://github.com/google-labs-code/stitch-skills/tree/953d8f86cb1d19517afc93350e376b56778ee73e
+Apache License 2.0, stitch-skills.txt
+Adaptations for prompt enhancement and cross-page consistency.
+
+Impeccable, Copyright 2025 Paul Bakaus
+https://github.com/pbakaus/impeccable/tree/f62fb69834780a3794a15656a1121ed51e915c05
+Apache License 2.0, impeccable.txt
+Adaptations of Shape, Operate, Read, Persuade and Craft Floor.
+
+Claude SuperSkills, Copyright (c) 2025 Eric Andrade
+https://github.com/ericgandrade/claude-superskills/tree/93ea761848db0433a8edf4483eb9139f571f8d22
+MIT License, claude-superskills.txt
+The Deep Research skill was shortened for frontend design research.
+
+Go module dependencies are identified in go.mod and retain their own licenses.

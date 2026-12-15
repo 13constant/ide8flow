@@ -1,0 +1,5 @@
+# Exclude local credentials, sessions, generated private projects and test fixtures from source searches even outside a Git checkout.
+/data/
+/.local/
+/spindle.exe
+/ide8flow.exe

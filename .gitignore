@@ -1,0 +1,27 @@
+/data/
+/.local/
+/spindle.exe
+/spindle
+/ide8flow.exe
+/ide8flow
+
+# Private settings, runtime state and local build artifacts
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+*.pprof
+*.test
+*.test.exe
+node_modules/
+/dist/
+/coverage.out
+*.zip
+*.tar.gz
+.DS_Store

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ide8flow. From imagination to interface.">
+  <meta name="theme-color" content="#16161a">
+  <title>ide8flow — From imagination to interface.</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/ide8flow.svg">
+  <link rel="stylesheet" href="/assets/studio.css">
+  <link rel="stylesheet" href="/assets/sidebar.css">
+  <link rel="stylesheet" href="/assets/visual-edit.css"><link rel="stylesheet" href="/assets/image-input.css"><link rel="stylesheet" href="/assets/builder.css">
+  <link rel="stylesheet" href="/assets/research.css">
+  <script type="module" src="/assets/studio.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="studio-brand">
+      <a class="wordmark" href="/" aria-label="ide8flow home"><i data-icon="ide8flow"></i>ide8flow</a>
+      <button id="sidebar-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-body"><i data-icon="chevron"></i></button>
+    </div>
+    <button class="project-button" id="project-button" type="button" data-action="projects" aria-haspopup="dialog">
+      <i data-icon="folder"></i><span id="project-name">Projects</span><i data-icon="chevron"></i>
+    </button>
+    <div class="header-actions">
+      <span class="save-state" id="save-state" role="status"><span></span> Loading</span>
+      <button class="button conflict-button" id="conflict-button" type="button" data-action="conflict" hidden>Review changes</button>
+      <button class="button top-access" type="button" data-action="access" aria-label="Collaborate" title="Collaborate"><i data-icon="users"></i><span>Collaborate</span></button>
+      <button class="button top-share" type="button" data-action="share" title="Share project" aria-label="Share project"><i data-icon="link"></i><span>Share</span></button>
+      <button class="button top-preview" type="button" data-action="preview" title="Preview project" aria-label="Preview project"><i data-icon="play"></i><span>Preview</span></button>
+      <button class="button primary top-export" type="button" data-action="export" title="Export project" aria-label="Export project"><i data-icon="export"></i><span>Export</span></button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="left-panel" id="left-panel" aria-label="Project sidebar">
+      <div class="sidebar-rail">
+        <nav class="rail-tabs" role="tablist" aria-label="Studio tools" aria-orientation="vertical">
+          <span class="rail-heading" aria-hidden="true">Main</span>
+          <button type="button" id="project-tab" role="tab" aria-controls="project-tools" aria-label="Project" data-hint="Screens, layers &amp; design system"><i data-icon="layers"></i></button>
+          <button type="button" id="generation-tab" role="tab" aria-controls="generation-activity" aria-label="Generation activity" data-hint="Generation activity"><i data-icon="pulse"></i></button>
+        </nav>
+        <div class="left-end">
+          <span class="rail-heading" aria-hidden="true">Settings</span>
+          <button type="button" data-action="shortcuts" aria-label="Shortcuts" data-hint="Shortcuts"><i data-icon="help"></i></button>
+          <button type="button" data-action="activity" aria-label="Activity" data-hint="Project activity"><i data-icon="history"></i></button>
+          <button type="button" data-action="settings" aria-label="Settings" data-hint="Settings"><i data-icon="settings"></i></button>
+          <button id="account-button" type="button" data-action="account" aria-label="Open account settings" data-hint="Account settings">
+            <span class="account-avatar" id="account-avatar">G</span>
+          </button>
+        </div>
+      </div>
+      <div class="sidebar-body" id="sidebar-body">
+        <section id="project-tools" role="tabpanel" aria-labelledby="project-tab">
+          <div class="sidebar-search">
+            <i data-icon="search"></i>
+            <input type="search" id="sidebar-search" placeholder="Search" aria-label="Search screens and layers" aria-controls="project-navigation" aria-keyshortcuts="Control+k Meta+k" autocomplete="off" spellcheck="false">
+            <kbd id="sidebar-search-key">Ctrl K</kbd>
+            <button class="icon-button" type="button" id="clear-search" aria-label="Clear search" hidden><i data-icon="close"></i></button>
+          </div>
+          <div class="project-navigation" id="project-navigation">
+            <div class="sidebar-label">Project</div>
+            <section class="sidebar-group" data-group="screens">
+              <div class="section-heading">
+                <h2><button type="button" aria-expanded="true" aria-controls="screen-list"><i data-icon="grid"></i>Screens<span class="group-count" aria-hidden="true"></span><i data-icon="chevron"></i></button></h2>
+                <button class="icon-button" type="button" data-action="add-screen" aria-label="Add a screen" title="Add a screen"><i data-icon="plus"></i></button>
+              </div>
+              <div class="screen-list" id="screen-list"></div>
+            </section>
+            <section class="sidebar-group" data-group="layers">
+              <div class="section-heading">
+                <h2><button type="button" aria-expanded="true" aria-controls="layer-list"><i data-icon="layers"></i>Layers<span class="group-count" aria-hidden="true"></span><i data-icon="chevron"></i></button></h2>
+                <button class="icon-button" type="button" data-action="add-block" aria-label="Add a section" title="Add a section"><i data-icon="plus"></i></button>
+              </div>
+              <div class="layer-list" id="layer-list"></div>
+            </section>
+            <section class="sidebar-group" data-group="system">
+              <div class="section-heading">
+                <h2><button type="button" aria-expanded="true" aria-controls="system-content"><i data-icon="palette"></i>Design system<i data-icon="chevron"></i></button></h2>
+                <button class="icon-button" type="button" data-action="design-system" aria-label="Edit design system" title="Edit design system"><i data-icon="arrowUpRight"></i></button>
+              </div>
+              <div class="system-content" id="system-content"></div>
+            </section>
+            <p id="search-status" class="panel-empty" role="status" hidden>No matching screens or layers</p>
+          </div>
+        </section>
+        <section class="generation-activity" id="generation-activity" role="tabpanel" aria-labelledby="generation-tab" hidden>
+          <header class="generation-heading">
+            <h2 id="generation-heading"><i data-icon="pulse"></i> Generation activity</h2>
+            <button class="icon-button" type="button" data-action="close-generation" aria-label="Close generation activity" title="Close generation activity"><i data-icon="close"></i></button>
+          </header>
+          <div class="generation-empty" id="generation-empty">
+            <p>Send a design brief to follow the plan and see each page as it’s built.</p>
+            <button type="button" id="write-brief" class="button">Write a brief <i data-icon="arrowUpRight"></i></button>
+          </div>
+          <div class="generation-summary">
+            <span class="generation-state" id="generation-state" data-state="running"></span>
+            <span class="generation-elapsed" id="generation-elapsed" aria-label="Elapsed time"></span>
+            <h3 id="generation-title"></h3>
+            <p id="generation-context"></p>
+          </div>
+          <ol class="generation-events" id="generation-events"></ol>
+          <p id="generation-announcement" class="screen-reader-only" role="status"></p>
+          <footer class="generation-footer" id="generation-footer">
+            <button class="button" type="button" data-action="stop-generation">Stop generation</button>
+            <button class="button primary" type="button" data-action="review-generation" hidden>Review proposal</button>
+          </footer>
+          <button id="continue-generation" class="button primary" type="button" data-action="continue-generation" hidden>Continue</button>
+        </section>
+      </div>
+      <div id="sidebar-resize" role="separator" tabindex="0" aria-label="Resize sidebar" aria-orientation="vertical" aria-controls="sidebar-body" title="Drag or use arrow keys to resize. Double-click to reset."></div>
+    </aside>
+
+    <section class="stage" aria-label="Design canvas">
+      <div class="stage-head">
+        <div class="stage-label">
+          <button class="icon-button mobile-toggle" id="toggle-screens" type="button" data-action="toggle-screens" aria-label="Toggle screens panel" title="Toggle screens panel" aria-controls="left-panel" aria-expanded="false"><i data-icon="sidebar"></i></button>
+          <i class="canvas-icon" data-icon="grid"></i><h1>Canvas</h1><span id="screen-count" class="screen-count"></span>
+        </div>
+        <div class="board-pager" id="board-pager" hidden>
+          <button class="icon-button previous-board" type="button" data-action="previous-board" aria-label="Previous screen"><i data-icon="chevron"></i></button>
+          <span id="board-position"></span>
+          <button class="icon-button next-board" type="button" data-action="next-board" aria-label="Next screen"><i data-icon="chevron"></i></button>
+        </div>
+        <button class="icon-button mobile-toggle" id="toggle-inspector" type="button" data-action="toggle-inspector" aria-label="Toggle inspector panel" title="Toggle inspector panel" aria-controls="inspector" aria-expanded="false"><i data-icon="sliders"></i></button>
+      </div>
+      <div class="canvas-space" id="canvas-space" tabindex="0" aria-label="Screen artboards. Drag screens to position them. Drag the background to pan. Double-click a screen to preview.">
+        <div id="artboards" class="artboards"></div>
+      </div>
+      <div class="canvas-dock">
+        <div class="canvas-tools" aria-label="Canvas tools">
+          <button class="icon-button tool active" type="button" data-action="select-tool" aria-pressed="true" aria-label="Select tool" title="Select (V)"><i data-icon="cursor"></i></button>
+          <button class="icon-button tool" type="button" data-action="pan-tool" aria-pressed="false" aria-label="Pan tool" title="Pan (H)"><i data-icon="hand"></i></button>
+          <label class="canvas-layout-control" title="Canvas layout">
+            <i data-icon="grid"></i><select id="canvas-layout" aria-label="Canvas layout">
+              <option value="auto">Auto grid</option><option value="free">Freeform</option><option value="row">Single row</option>
+              <option value="1">1 column</option><option value="2">2 columns</option><option value="3">3 columns</option><option value="4">4 columns</option>
+            </select>
+          </label>
+          <span class="tool-divider"></span>
+          <button class="icon-button" type="button" data-action="zoom-out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+          <button class="zoom-level" id="zoom-level" type="button" data-action="fit" title="Fit canvas" aria-label="Fit canvas">Fit</button>
+          <button class="icon-button" type="button" data-action="zoom-in" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+          <button class="icon-button fit-icon" type="button" data-action="fit" aria-label="Fit to view" title="Fit to view (0)"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+      <div class="compose-zone">
+        <form id="composer" class="composer">
+          <label for="prompt"><i data-icon="edit"></i><span>Design brief</span></label>
+          <div id="brief-images"></div>
+          <textarea id="prompt" name="prompt" rows="2" placeholder="Describe your product and the pages people will visit…"></textarea>
+          <div class="composer-footer">
+            <button class="brief-help attach-image" id="attach-image" type="button" title="Attach reference images or paste a screenshot" aria-label="Attach reference images"><i data-icon="attach"></i></button>
+            <button type="button" class="brief-help research-button" data-action="research" aria-haspopup="dialog" title="Web research and project notes"><i data-icon="search"></i>Research · <span data-research-mode>Auto</span></button>
+            <button class="brief-help" type="button" data-action="brief-help"><i data-icon="help"></i> Brief tips</button>
+            <button class="button primary generate-button" id="generate-button" type="submit"><i data-icon="send"></i><span>Design</span><kbd aria-hidden="true">↵</kbd></button>
+          </div>
+        </form>
+        <div class="composer-caption">
+          <button id="generator-status" type="button" data-action="model-settings" title="AI model settings" disabled><span></span> Connecting</button>
+          <div class="caption-actions">
+            <button id="generation-toggle" type="button" data-action="open-generation" aria-controls="generation-activity" aria-expanded="false" hidden><i data-icon="history"></i> Generation activity</button>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector" id="inspector" aria-label="Screen inspector">
+      <div id="inspector-resize" role="separator" tabindex="0" aria-label="Resize inspector" aria-controls="inspector-body" aria-orientation="vertical" title="Drag or use arrow keys to resize. Double-click to reset."></div>
+      <div class="inspector-tabs" role="tablist" aria-label="Inspector view">
+        <button id="design-tab" class="inspector-tab" role="tab" aria-controls="inspector-body" aria-selected="true" type="button" data-action="design-tab"><i data-icon="sliders"></i> Design</button>
+        <button id="code-tab" class="inspector-tab" role="tab" aria-controls="inspector-body" aria-selected="false" tabindex="-1" type="button" data-action="code-tab"><i data-icon="code"></i> Code</button>
+      </div>
+      <div class="inspector-body" id="inspector-body" role="tabpanel" aria-labelledby="design-tab" tabindex="0"></div>
+      <footer class="inspector-foot">
+        <button class="icon-button" type="button" data-action="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><i data-icon="undo"></i></button>
+        <button class="icon-button" type="button" data-action="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><i data-icon="redo"></i></button>
+        <button class="inspector-foot-action" type="button" data-action="duplicate"><i data-icon="copy"></i>Duplicate</button>
+      </footer>
+    </aside>
+  </main>
+
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="toast" id="toast" aria-live="polite"></div>
+</body>
+</html>

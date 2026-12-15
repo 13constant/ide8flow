@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy notice — ide8flow</title>
+  <link rel="icon" href="/assets/ide8flow.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/home.css">
+</head>
+<body>
+  <header class="site-head">
+    <a href="/" class="brand" aria-label="ide8flow home"><img src="/assets/ide8flow.svg" width="30" height="30" alt="">ide8flow</a>
+    <a class="studio-link" href="/studio">Open Studio</a>
+  </header>
+  <main class="policy">
+    <h1>Privacy notice</h1>
+    <time datetime="2026-12-14">Last updated December 14, 2026</time>
+    <p>This notice describes the data used by ide8flow. Your workspace runs on the server chosen by its operator. If you run it locally, that server is your own computer.</p>
+    <h2>Accounts and sessions</h2>
+    <p>Studio creates a session for guests and signed-in users. A session cookie identifies your workspace for up to 30 days. If you create an account, the server stores your email and a salted hash of your password. The server uses network addresses temporarily to limit repeated requests.</p>
+    <h2>Projects and browser storage</h2>
+    <p>The server stores project names, submitted briefs, screens, source code, generation plans, progress, sharing permissions and activity records. These support editing, collaboration and resuming unfinished work.</p>
+    <p>The browser remembers your project selection, canvas layout and sidebar preferences. Homepage drafts use tab storage. Importing a brief reads the file into the editor on your device. Its text becomes part of the brief you submit.</p>
+    <h2>Models and external content</h2>
+    <p>If a model is configured, the server can send your brief, project name, relevant page source, selections and design guidance to the selected AI service. With OpenRouter, the server stores your connected API key encrypted for your Studio session. You can disconnect it in Settings. To revoke the key itself, use your provider account.</p>
+    <p>Reference images are resized in your browser. When you submit your brief or selection, the server sends them to the selected design provider for planning and design requests. Your tab can temporarily store them for transfer to Studio or resuming a flow. A saved generation can include an image fingerprint. The provider may describe visible details in the plan or output. Avoid attaching private details you do not want processed.</p>
+    <p>Images you place using Build by hand are embedded in the page itself. People who can view, share or export that page can see them.</p>
+    <p>Providers have their own policies for handling and retaining requests. Review <a href="https://openrouter.ai/docs/guides/privacy/provider-logging" rel="noreferrer">OpenRouter’s provider policies</a> before submitting sensitive information. Previewing designs with external images, fonts or styles may also send browser requests to their hosts.</p>
+    <h2>Design research and safety checks</h2>
+    <p>Auto and Deep can send a general topic, interface type and device category to OpenRouter for web research. The search query uses predefined terms. The workspace saves design decisions, research summaries and source links for reuse. Collaborators, project agents and people who receive project archives may see these notes. Public previews exclude them.</p>
+    <p>The server checks content locally. If the operator enables OpenAI moderation, submitted text, design copy, research suggestions and generated content may also be sent to OpenAI for review. Settings shows the current policy. The server keeps temporary rejection counts and caches fingerprints of approved text for up to an hour. Blocked submissions may remain in local drafts.</p>
+    <h2>Who can see your work</h2>
+    <p>Workspace operators can access server data. Invited collaborators and agents can access the projects you grant them. Anyone with a live preview link can view the project’s shared screens and their source content. Remove sensitive content before sharing.</p>
+    <h2>Retention and your choices</h2>
+    <p>Project data can outlast a browser session. Signing out or clearing browser storage does not delete server files. Clearing a guest session can prevent you from returning to its work. Export projects you need to keep.</p>
+    <p>Project owners can turn off preview links and revoke collaborator or agent access in Studio. For access, corrections or deletion of server records, contact the person or organization that provided your workspace. If you host it yourself, you control storage, retention and backups.</p>
+  </main>
+  <footer class="site-foot">
+    <span>© 2026 ide8flow</span>
+    <a href="/terms">Terms</a>
+    <a href="/privacy" aria-current="page">Privacy</a>
+  </footer>
+</body>
+</html>

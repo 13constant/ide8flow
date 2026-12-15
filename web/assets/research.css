@@ -1,0 +1,31 @@
+.composer-footer .research-button { margin-right: 6px; }
+.composer-footer .research-button + button { margin-right: auto; }
+.composer-footer .brief-help:hover, .research-source:hover { color: white; }
+.research-button span, .research-source { color: var(--purple); }
+.research-options {
+  display: flex;
+  background: #17171b;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  margin: 0 0 12px;
+}
+.research-options button { flex: 1; padding: 8px 12px; font-size: 12px; border-radius: 4px; color: var(--muted); }
+.research-options button[aria-pressed="true"] { background: #393345; color: #efe7ff; }
+.research-options button:hover { color: #fff; }
+#research-description { color: var(--text); line-height: 1.55; }
+.research-privacy { margin-top: 7px; line-height: 1.55; }
+.research-refresh { cursor: pointer; margin-top: 14px; font-size: 12px; }
+.research-refresh:has(:disabled) { opacity: .65; cursor: default; }
+.research-notes { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.research-notes h3 { font-size: 13px; font-weight: 600; margin: 0 0 14px; }
+.research-notes section { margin: 9px 0; }
+.research-notes p { margin: 4px 0; white-space: pre-line; }
+.research-notes details { margin: 12px 0 2px; }
+.research-notes summary { cursor: pointer; font-weight: 500; }
+.research-source { display:inline-block; margin: 3px 9px 0 0; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 520px) {
+  .composer-footer .research-button { margin: 0; }
+  .composer-footer .brief-help + .brief-help { font-size: 0; gap: 0; }
+  .composer-footer .brief-help + .brief-help i { width: 16px; height: 16px; }
+}
