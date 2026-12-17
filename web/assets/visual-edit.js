@@ -1,3 +1,5 @@
+import { imageDraft } from "./image-edit.js";
+
 // Keep the preview and the parsed source separate. Only allow the properties
 // below to cross into source, never sandbox attributes or runtime link data.
 const metrics = [
@@ -44,6 +46,7 @@ function colorControl([prop, label], css) {
 export function visualDraft(host, part, selected, range, changed) {
   const { doc, target, sourceRange } = part;
   if (!canStyle(target)) throw new Error("Select a text or layout element. For artwork, try its parent.");
+  if (!range && target.localName === "img") return imageDraft(host, part, selected, changed);
   if (range && (range.startContainer.nodeType !== 3 || range.startContainer !== range.endContainer)) {
     throw new Error("Select text within one element, or use Select parent.");
   }

@@ -26,6 +26,8 @@
 .selection-edit .ve-color input::-webkit-color-swatch-wrapper { padding: 0; }
 .selection-edit .ve-color input::-webkit-color-swatch { border: 1px solid #ffffff33; border-radius: 3px; }
 .ve-actions { display: flex; justify-content: end; gap: 8px; }
+.selection-edit [data-visual-edit] [data-download] { text-decoration:none; }
+.selection-edit [data-download] + .ve-actions { margin-left:auto; }
 .selection-edit .ve-actions button { min-height: 34px; padding-inline: 16px; }
 @media (max-width: 520px) {
   .selection-edit:has([data-visual-edit]:not([hidden])) { bottom: 10px; max-height: 53dvh; }

@@ -1,5 +1,7 @@
 /data/
 /.local/
+/backend/.local/
+/backend/data/
 /spindle.exe
 /spindle
 /ide8flow.exe

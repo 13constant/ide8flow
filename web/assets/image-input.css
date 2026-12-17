@@ -11,6 +11,14 @@
 #composer .attach-image i { width: 16px; height: 16px; }
 .vision-filter { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); }
 .vision-filter input { accent-color: var(--purple); }
+#generator-status .image-allowance { flex:none; white-space:nowrap; color:var(--purple); }
+.image-model-row { display:grid; grid-template-columns:minmax(0,1fr) 92px; gap:12px; border-top:1px solid var(--line); padding-top:14px; }
+.image-model-row .field { min-width:0; }
+.image-model-row select:disabled { opacity:.5; }
+#router-image-note a { color:var(--purple); text-underline-offset:2px; white-space:nowrap; }
+#openrouter-settings .model-note, #router-image-note { line-height:1.5; }
+#openrouter-settings #router-key-note { margin-top:-5px; }
+#router-key-note:empty { display:none; }
 .selection-edit:has([data-ai-edit][hidden]) .reference-strip { display:none; }
 @media(max-width:750px) { #attach-image span { display:none; } }
 @media(max-width:540px) { #composer [data-action="brief-help"] { display:none; } .selection-edit [data-ai-edit] .button { font-size:11px; padding-inline:6px; } }

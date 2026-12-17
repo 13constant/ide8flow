@@ -2,8 +2,8 @@ FROM golang:1.27-bookworm AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
-COPY *.go ./
-COPY internal ./internal
+COPY main.go ./
+COPY backend ./backend
 COPY web ./web
 COPY agentkit ./agentkit
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags="-s -w" -o /out/ide8flow . \

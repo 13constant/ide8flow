@@ -972,6 +972,7 @@ async function submitDialog(event) {
         return;
       }
       case "openrouter-settings": {
+        values.imageLimit = Number(values.imageLimit || 0);
         setAIStatus(await api("/ai/openrouter", "PUT", values));
         if (dialog.open && dialog.contains(form)) finishModelSettings();
         notify("OpenRouter settings saved.");

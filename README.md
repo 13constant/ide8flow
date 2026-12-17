@@ -21,7 +21,7 @@ Open [localhost:8080](http://127.0.0.1:8080). The Go server includes the fronten
 ## Make your first screen
 
 1. Choose **Start blank** and name your project. Select **Build by hand** to add layouts, text, images and links. Manual editing works without an account or API key.
-2. For AI design, connect OpenRouter in **Settings** or [configure a compatible provider](docs/self-hosting.md#configuration). Attach a reference with a model that accepts images. Provider charges may apply.
+2. For AI design, connect OpenRouter in **Settings** or [configure a compatible provider](docs/self-hosting.md#configuration). Attach a reference with a model that accepts images. For original artwork, choose an optional [image model and request limit](docs/studio.md#generate-artwork). Provider charges may apply.
 3. Double-click a screen to edit an element or preview a flow. Export linked HTML and CSS as a ZIP, or share a revocable preview.
 
 The editor builds browser frontends. Authentication, databases and other application logic for your exported project are up to you.

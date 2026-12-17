@@ -16,9 +16,16 @@ export function setAIStatus(status) {
   name.className = "model-label";
   name.textContent = label;
   indicator.replaceChildren(document.createElement("span"), name);
+  if (status.imageModel && !status.reconnect) {
+    const allowance = document.createElement("span");
+    allowance.className = "image-allowance";
+    allowance.textContent = ` · Up to ${status.imageLimit} image${status.imageLimit === 1 ? "" : "s"}`;
+    indicator.append(allowance);
+  }
   indicator.disabled = false;
-  indicator.setAttribute("aria-label", `AI model settings: ${label}`);
-  indicator.title = status.provider === "local" ? "Configure AI · Local layout builder" : label;
+  const detail = status.imageModel ? `${label} · Images with ${status.imageModel} · Up to ${status.imageLimit} per run` : label;
+  indicator.setAttribute("aria-label", `AI model settings: ${detail}`);
+  indicator.title = status.provider === "local" ? "Configure AI · Local layout builder" : detail;
 }
 
 function updateModelPrice(input) {
@@ -40,11 +47,24 @@ export async function openModelSettings(showDialog, button) {
       <div class="fields">
         <label class="field"><span>OpenRouter API key</span><input name="key" type="password" maxlength="512" autocomplete="new-password" spellcheck="false" aria-describedby="router-key-note"></label>
         <p id="router-key-note" class="model-note"></p>
-        <label class="field"><span>Model</span><input id="router-model" name="model" list="router-models" value="${configured ? e(aiStatus.model) : ""}" placeholder="Search models or enter a model ID" maxlength="192" required autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Design model</span><input id="router-model" name="model" list="router-models" value="${configured ? e(aiStatus.model) : ""}" placeholder="Search models or enter a model ID" maxlength="192" required autocomplete="off" spellcheck="false"></label>
         <datalist id="router-models"></datalist>
         <label class="vision-filter"><input type="checkbox" id="vision-filter"> Show models with image input only</label>
         <p id="router-catalog" role="status">Loading OpenRouter models…</p>
         <p id="router-model-price" class="model-price"></p>
+        <div class="image-model-row">
+          <label class="field"><span>Image generation</span>
+            <select name="imageModel" id="router-image-model" aria-describedby="router-image-note">
+              <option value="">Off</option>
+            </select>
+          </label>
+          <label class="field"><span>Max per run</span>
+            <select name="imageLimit" id="router-image-limit" disabled>
+              ${Array.from({length: 8}, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}
+            </select>
+          </label>
+        </div>
+        <p id="router-image-note" role="status">Loading image models…</p>
       </div>
       <p class="form-error" role="alert"></p>
       <p id="router-test-status" role="status"></p>
@@ -54,12 +74,43 @@ export async function openModelSettings(showDialog, button) {
         ${button("test-model", "Test model")}
         <button class="button primary" type="submit">Use model</button>
       </div>
-      <p class="model-note">ide8flow saves the key for this Studio session, including across server restarts. Test model sends a short request to OpenRouter.</p>
+      <p class="model-note">Your key stays with this Studio session across restarts. Test model sends a short text request only.</p>
     </form>`);
   const form = $("openrouter-settings");
   const input = $("router-model");
   const list = $("router-models");
   const key = form.elements.key;
+  const imageModel = form.elements.imageModel;
+  const imageLimit = form.elements.imageLimit;
+  const imageNote = $("router-image-note");
+  let imagesChanged = false;
+  let imageModels = [];
+  let catalogError = "";
+  function showImageOptions() {
+    const selected = imagesChanged ? imageModel.value : aiStatus.imageModel || "";
+    const options = imageModels.map(item => new Option(item.name || item.id, item.id));
+    if (selected && !imageModels.some(item => item.id === selected)) options.unshift(new Option(selected, selected));
+    imageModel.replaceChildren(new Option("Off", ""), ...options);
+    imageModel.value = selected;
+    if (!imagesChanged) imageLimit.value = String(aiStatus.imageLimit || 1);
+    imageLimit.disabled = !selected;
+    if (catalogError) {
+      imageNote.textContent = catalogError;
+    } else if (selected) {
+      imageNote.textContent = "The agent can create artwork. Each request may cost extra. ";
+      const pricing = document.createElement("a");
+      pricing.href = "https://openrouter.ai/" + selected.split("/").map(encodeURIComponent).join("/");
+      pricing.target = "_blank";
+      pricing.rel = "noopener noreferrer";
+      pricing.textContent = "View pricing";
+      imageNote.append(pricing);
+    } else {
+      imageNote.textContent = imageModels.length ? "Choose a model to let the agent create original images." : "Loading image models…";
+    }
+  }
+  imageModel.addEventListener("change", () => { imagesChanged = true; showImageOptions(); });
+  imageLimit.addEventListener("change", () => { imagesChanged = true; });
+  showImageOptions();
   const showConnection = status => {
     const saved = status.provider === "openrouter" && !status.reconnect;
     key.required = !saved;
@@ -80,6 +131,7 @@ export async function openModelSettings(showDialog, button) {
     if (!form.isConnected) return;
     setAIStatus(status);
     showConnection(status);
+    showImageOptions();
     if (input.value === priorModel && status.model) input.value = status.model;
     updateModelPrice(input);
   }).catch(error => {
@@ -98,7 +150,16 @@ export async function openModelSettings(showDialog, button) {
   }).catch(error => {
     if (form.isConnected) $("router-catalog").textContent = error.message;
   });
-  await Promise.all([connection, catalog]);
+  const images = api("/ai/openrouter/models?output=image").then(models => {
+    if (!form.isConnected) return;
+    imageModels = models;
+    showImageOptions();
+  }).catch(error => {
+    if (!form.isConnected) return;
+    catalogError = error.message;
+    showImageOptions();
+  });
+  await Promise.all([connection, catalog, images]);
 }
 
 export async function testSelectedModel() {
@@ -111,7 +172,7 @@ export async function testSelectedModel() {
   form.querySelector(".form-error").textContent = "";
   status.textContent = "Testing model…";
   try {
-    await api("/ai/openrouter/test", "POST", values);
+    await api("/ai/openrouter/test", "POST", { key: values.key, model: values.model });
     if (form.elements.key.value === values.key && form.elements.model.value === values.model) {
       status.textContent = "Connection passed. The model returned text.";
     }

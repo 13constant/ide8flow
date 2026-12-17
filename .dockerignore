@@ -1,9 +1,11 @@
 **
 !go.mod
 !go.sum
-!*.go
-!internal/
-!internal/**
+!main.go
+!backend/*.go
+!backend/internal/workdb/*.go
+!backend/internal/artwork/*.go
+backend/**/*_test.go
 !web/
 !web/**
 !agentkit/

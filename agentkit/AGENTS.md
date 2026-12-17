@@ -14,6 +14,8 @@ Choose the primary layout for each page by its purpose. Use operate when someone
 
 Prepare a short design plan before changing source. State the main task, the layout decision that supports it, the page destinations, any missing data and how to check the result. On a revision, identify the routes and landmarks to preserve. Share decisions and checks in project notes. Keep the HTML file free of commentary.
 
+For original photography or illustration, read [image direction](.agents/skills/image-direction/SKILL.md). Use image generation only when the owner has enabled it and the current tool supports it. Plan the crop and reuse across screens. Keep type, navigation, controls and charts editable in HTML, CSS or SVG.
+
 ## Work and save
 
 Use the ide8flow URL supplied by the owner and send the assigned project key as a bearer token. Keep the key in the runner's secret store. Keep it out of source, logs, prompts and exports. Without a local kit, read a bundled skill from `GET /api/agent/skills/{name}/SKILL.md` using the same key.

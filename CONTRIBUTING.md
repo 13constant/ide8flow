@@ -6,8 +6,9 @@ Use [GitHub Issues](https://github.com/13constant/ide8flow/issues) for reproduci
 
 Use Go 1.26 or newer. Run `go run .` from the root. The frontend and project skills are embedded in the binary, so restart after editing them. No JavaScript package install is required.
 
-- The root Go package handles HTTP, design generation, project revisions and exports.
-- `internal/workdb` manages SQLite connections, caching and change events.
+- The root entry point starts the server. `backend/` handles HTTP, design generation, project revisions and exports.
+- `backend/internal/artwork` handles image model discovery, generation and raster processing.
+- `backend/internal/workdb` manages SQLite connections, caching and change events.
 - `web/assets` contains browser modules and styles. Keep features in focused modules.
 - `agentkit` contains the instructions, skills and attribution files copied into projects.
 
