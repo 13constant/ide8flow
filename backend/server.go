@@ -42,16 +42,17 @@ var (
 )
 
 type app struct {
-	safety       *safetyPolicy
-	store        *store
-	generator    generator
-	router       *openRouter
-	secure       bool
-	mu           sync.Mutex
-	attempts     map[string]attempt
-	runningFlows map[string]bool
-	workersOnce  sync.Once
-	workers      chan struct{}
+	safety          *safetyPolicy
+	store           *store
+	generator       generator
+	router          *openRouter
+	directTransport http.RoundTripper
+	secure          bool
+	mu              sync.Mutex
+	attempts        map[string]attempt
+	runningFlows    map[string]bool
+	workersOnce     sync.Once
+	workers         chan struct{}
 }
 
 type attempt struct {
@@ -94,11 +95,13 @@ func Run() {
 		}
 		return
 	}
+	service, err := newGenerator()
+	if err != nil {
+		log.Fatal(err)
+	}
 	application := &app{
-		store: backend, generator: newGenerator(),
-		router: newOpenRouter(openRouterURL, &http.Client{
-			CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse },
-		}),
+		store: backend, generator: service,
+		router: newOpenRouter(openRouterURL, providerHTTP(nil)),
 		secure: appSetting("SECURE_COOKIES") == "1", attempts: make(map[string]attempt),
 	}
 	application.refreshProjectKits()
@@ -154,6 +157,13 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("DELETE /api/ai/openrouter", a.configureOpenRouter)
 	mux.HandleFunc("GET /api/ai/openrouter/models", a.listOpenRouterModels)
 	mux.HandleFunc("POST /api/ai/openrouter/test", a.testOpenRouter)
+	mux.HandleFunc("GET /api/ai/providers", a.listProviders)
+	mux.HandleFunc("GET /api/ai/{provider}", a.directProviderAPI)
+	mux.HandleFunc("PUT /api/ai/{provider}", a.directProviderAPI)
+	mux.HandleFunc("DELETE /api/ai/{provider}", a.directProviderAPI)
+	mux.HandleFunc("GET /api/ai/{provider}/models", a.directProviderAPI)
+	mux.HandleFunc("POST /api/ai/{provider}/models", a.directProviderAPI)
+	mux.HandleFunc("POST /api/ai/{provider}/test", a.directProviderAPI)
 	mux.HandleFunc("POST /api/validate-module", a.validateModule)
 	mux.HandleFunc("POST /api/validate-page", a.validatePage)
 	mux.HandleFunc("GET /api/share/{token}", a.getShared)
@@ -347,6 +357,9 @@ func (a *app) allowed(r *http.Request, group string, limit int) bool {
 		}
 	}
 	entry := a.attempts[key]
+	if a.attempts == nil {
+		a.attempts = make(map[string]attempt)
+	}
 	if entry.count >= limit {
 		return false
 	}
@@ -722,7 +735,7 @@ func (a *app) generate(w http.ResponseWriter, r *http.Request) {
 	input.Name, input.ProjectID = name, ""
 	g, status := a.designService(sid)
 	if status.Reconnect {
-		fail(w, apiError{http.StatusConflict, "Reconnect OpenRouter in AI settings to continue."})
+		fail(w, apiError{http.StatusConflict, "Reconnect the selected AI provider to continue."})
 		return
 	}
 	stream := startGeneration(w, r, &g, "Preparing the "+input.Device+" design for "+name+".")
@@ -755,9 +768,7 @@ func (a *app) generate(w http.ResponseWriter, r *http.Request) {
 			if errors.As(err, &issue) {
 				message = issue.Error()
 			}
-			if g.openRouter {
-				message = routerFailure(err, message)
-			}
+			message = g.providerFailure(err, message)
 			stream.fail(apiError{http.StatusBadGateway, message})
 			return
 		}
@@ -779,9 +790,7 @@ func (a *app) generate(w http.ResponseWriter, r *http.Request) {
 			if errors.As(err, &issue) {
 				message = issue.Error() + " Your brief is ready to retry."
 			}
-			if g.openRouter {
-				message = routerFailure(err, message)
-			}
+			message = g.providerFailure(err, message)
 			stream.fail(apiError{http.StatusBadGateway, message})
 		} else {
 			stream.fail(apiError{http.StatusUnprocessableEntity, err.Error()})

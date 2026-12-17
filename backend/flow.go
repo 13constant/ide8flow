@@ -417,9 +417,7 @@ func (g generator) flow(ctx context.Context, input flowBrief) (flowDraft, error)
 			if recoverableDesignError(err) {
 				warning = err.Error()
 			}
-			if g.openRouter {
-				warning = routerFailure(err, warning)
-			}
+			warning = g.providerFailure(err, warning)
 		}
 	} else {
 		if input.workspace != nil && input.workspace.state.ModelAuthored {
@@ -669,7 +667,7 @@ func (a *app) generateFlow(w http.ResponseWriter, r *http.Request) {
 	input.Name, input.ProjectID = name, ""
 	g, status := a.designService(sid)
 	if status.Reconnect {
-		fail(w, apiError{http.StatusConflict, "Reconnect OpenRouter in AI settings to continue."})
+		fail(w, apiError{http.StatusConflict, "Reconnect the selected AI provider to continue."})
 		return
 	}
 	stream := startGeneration(w, r, &g, fmt.Sprintf("Preparing the %s flow for %s.", input.Device, name))
@@ -724,9 +722,7 @@ func (a *app) generateFlow(w http.ResponseWriter, r *http.Request) {
 		if recoverableDesignError(err) {
 			message = err.Error()
 		}
-		if g.openRouter {
-			message = routerFailure(err, message)
-		}
+		message = g.providerFailure(err, message)
 		if input.workspace != nil && len(input.workspace.state.Steps) > 0 {
 			if input.workspace.state.PendingHTML != "" {
 				message += " ide8flow saved the unfinished HTML. Choose Resume flow to continue."

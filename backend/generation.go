@@ -197,6 +197,7 @@ func validProjectChanges(before, p project) bool {
 }
 
 type generator struct {
+	provider string
 	imageOptions
 	art                 *imageRun
 	images              imageReferences
@@ -293,15 +294,6 @@ func (g generator) propose(ctx context.Context, input brief) (design, error) {
 		}
 	}
 	return before, nil
-}
-
-func newGenerator() generator {
-	return generator{
-		endpoint: strings.TrimRight(appSetting("AI_URL"), "/"),
-		key:      appSetting("AI_KEY"),
-		model:    appSetting("AI_MODEL"),
-		client:   &http.Client{},
-	}
 }
 
 func (g generator) enabled() bool {
@@ -430,12 +422,23 @@ func (g generator) sendText(ctx context.Context, instruction, input, partial str
 		"model":    g.model,
 		"messages": messages,
 	}
-	stream := g.openRouter && g.progress != nil
+	stream := (g.openRouter || g.provider != "") && g.progress != nil
 	if stream {
 		request["stream"] = true
 	}
-	if g.maxCompletionTokens > 0 {
+	path := "/chat/completions"
+	if g.provider == "claude" {
+		path = "/messages"
+		request["system"] = messages[0]["content"]
+		request["messages"] = messages[1:]
+		request["max_tokens"] = 8192
+		if g.maxCompletionTokens > 0 {
+			request["max_tokens"] = g.maxCompletionTokens
+		}
+	} else if g.maxCompletionTokens > 0 && (g.provider == "" || g.provider == "openai") {
 		request["max_completion_tokens"] = g.maxCompletionTokens
+	} else if g.maxCompletionTokens > 0 {
+		request["max_tokens"] = g.maxCompletionTokens
 	} else if g.openRouter {
 		request["reasoning"] = map[string]bool{"enabled": true, "exclude": true}
 	}
@@ -443,7 +446,7 @@ func (g generator) sendText(ctx context.Context, instruction, input, partial str
 	if err != nil {
 		return "", err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.endpoint+"/chat/completions", bytes.NewReader(payload))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.endpoint+path, bytes.NewReader(payload))
 	if err != nil {
 		return "", err
 	}
@@ -454,13 +457,8 @@ func (g generator) sendText(ctx context.Context, instruction, input, partial str
 	if g.openRouter {
 		req.Header.Set("X-OpenRouter-Title", "ide8flow")
 	}
-	if g.key != "" {
-		req.Header.Set("Authorization", "Bearer "+g.key)
-	}
-	provider := "configured provider"
-	if g.openRouter {
-		provider = "OpenRouter"
-	}
+	g.authorize(req)
+	provider := g.providerName()
 	label := "Requesting a design"
 	if partial != "" {
 		label = "Requesting the rest of the page"
@@ -475,9 +473,12 @@ func (g generator) sendText(ctx context.Context, instruction, input, partial str
 		return "", g.designRequestError(res)
 	}
 	if stream && strings.HasPrefix(strings.ToLower(res.Header.Get("Content-Type")), "text/event-stream") {
-		return g.readOpenRouterStream(res.Body)
+		return g.readDesignStream(res.Body)
 	}
 	g.report("drafting", "Reading the model response", "Receiving the screen structure and design code.")
+	if g.provider == "claude" {
+		return readClaudeMessage(res.Body)
+	}
 	var result struct {
 		Choices []struct {
 			FinishReason string `json:"finish_reason"`

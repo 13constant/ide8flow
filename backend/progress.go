@@ -77,7 +77,7 @@ func (g generator) report(step, title, detail string, names ...string) {
 	}
 }
 
-func (g generator) readOpenRouterStream(body io.Reader) (string, error) {
+func (g generator) readDesignStream(body io.Reader) (string, error) {
 	reader := bufio.NewReader(body)
 	var event, output strings.Builder
 	var lastReport time.Time
@@ -114,7 +114,10 @@ func (g generator) readOpenRouterStream(body io.Reader) (string, error) {
 			return output.String(), nil
 		}
 		var chunk struct {
-			Error   *struct{} `json:"error"`
+			Type    string
+			Delta   claudeBlock
+			Block   claudeBlock `json:"content_block"`
+			Error   *struct{}   `json:"error"`
 			Choices []struct {
 				Delta struct {
 					Content string `json:"content"`
@@ -131,24 +134,49 @@ func (g generator) readOpenRouterStream(body io.Reader) (string, error) {
 		if chunk.Error != nil {
 			return "", errors.New("the model ended its response with an error")
 		}
-		if len(chunk.Choices) == 0 {
+		var text string
+		if g.provider == "claude" {
+			switch chunk.Type {
+			case "content_block_start":
+				if chunk.Block.Type == "text" {
+					text = chunk.Block.Text
+				}
+			case "content_block_delta":
+				if chunk.Delta.Type == "text_delta" {
+					text = chunk.Delta.Text
+				}
+			case "message_delta":
+				if stopErr := claudeStop(chunk.Delta.Stop); stopErr != nil {
+					if errors.Is(stopErr, errIncompleteDesign) {
+						return output.String(), stopErr
+					}
+					return "", stopErr
+				}
+				stopped = chunk.Delta.Stop != ""
+			case "message_stop":
+				if output.Len() == 0 {
+					return "", errIncompleteDesign
+				}
+				return output.String(), nil
+			}
+		} else if len(chunk.Choices) > 0 {
+			choice := chunk.Choices[0]
+			text = choice.Delta.Content
+			switch choice.FinishReason {
+			case "length":
+				return output.String() + text, errIncompleteDesign
+			case "stop":
+				stopped = true
+			case "error", "content_filter":
+				return "", errors.New("the model ended its response with an error")
+			}
+		}
+		if text == "" {
 			continue
 		}
-		choice := chunk.Choices[0]
-		output.WriteString(choice.Delta.Content)
-		switch choice.FinishReason {
-		case "length":
-			return output.String(), errIncompleteDesign
-		case "stop":
-			stopped = true
-		case "error", "content_filter":
-			return "", errors.New("the model ended its response with an error")
-		}
-		if choice.Delta.Content == "" {
-			continue
-		}
+		output.WriteString(text)
 		if lastReport.IsZero() {
-			g.report("drafting", "Writing the design", "The first part of the design arrived from OpenRouter.")
+			g.report("drafting", "Writing the design", "The first part of the design arrived from "+g.providerName()+".")
 			lastReport = time.Now()
 		} else if time.Since(lastReport) >= time.Second {
 			g.report("drafting", "Writing the design", fmt.Sprintf("%.1f KB of design output received.", float64(output.Len())/1024))

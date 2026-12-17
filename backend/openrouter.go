@@ -22,14 +22,16 @@ var routerKey = regexp.MustCompile(`^[A-Za-z0-9._-]{12,512}$`)
 
 type routerConnection struct {
 	imageOptions
-	key   string
-	model string
+	provider string
+	key      string
+	model    string
 }
 
 type routerConfiguration struct {
 	imageOptions
-	Key   string
-	Model string
+	provider string
+	Key      string
+	Model    string
 }
 
 type routerModel struct {
@@ -70,8 +72,20 @@ func (o *openRouter) generator(conn routerConnection) generator {
 }
 
 func (a *app) designService(sid string) (generator, aiStatus) {
-	if a.router != nil {
+	if a.store != nil {
 		conn := a.store.routerConnection(sid)
+		if conn.provider != "" {
+			p, ok := directProvider(conn.provider)
+			if ok && conn.key != "" {
+				if g, err := p.generator(conn, a.directTransport); err == nil {
+					return g, g.status()
+				}
+			}
+			return generator{}, aiStatus{Provider: conn.provider, Model: conn.model, Reconnect: true}
+		}
+		if a.router == nil {
+			return a.generator, a.generator.status()
+		}
 		if conn.key != "" {
 			g := a.router.generator(conn)
 			return g, g.status()
@@ -87,6 +101,8 @@ func (g generator) status() aiStatus {
 	switch {
 	case g.openRouter:
 		return aiStatus{Provider: "openrouter", Model: g.model, imageOptions: g.imageOptions}
+	case g.provider != "":
+		return aiStatus{Provider: g.provider, Model: g.model}
 	case g.enabled():
 		return aiStatus{Provider: "server", Model: g.model}
 	default:
@@ -141,8 +157,27 @@ func (o *openRouter) models(ctx context.Context) ([]routerModel, error) {
 
 func (input routerConfiguration) connection(saved routerConnection) (routerConnection, error) {
 	key, model := strings.TrimSpace(input.Key), strings.TrimSpace(input.Model)
+	if input.provider != saved.provider {
+		saved = routerConnection{}
+	}
 	if key == "" {
 		key = saved.key
+	}
+	if input.provider != "" {
+		p, ok := directProvider(input.provider)
+		if !ok || len(key) > 1024 || !directKey.MatchString(key) {
+			return routerConnection{}, apiError{400, "Enter a valid API key for this provider."}
+		}
+		if model == "" {
+			model = saved.model
+		}
+		if p.ID == "gemini" {
+			model = strings.TrimPrefix(model, "models/")
+		}
+		if !directModelID.MatchString(model) {
+			return routerConnection{}, apiError{400, "Enter a valid model ID for " + p.Name + "."}
+		}
+		return routerConnection{provider: p.ID, key: key, model: model}, nil
 	}
 	if !routerKey.MatchString(key) {
 		return routerConnection{}, apiError{http.StatusBadRequest, "Enter an OpenRouter API key."}
@@ -176,7 +211,8 @@ func (a *app) configureOpenRouter(w http.ResponseWriter, r *http.Request) {
 			fail(w, err)
 			return
 		}
-		jsonResponse(w, http.StatusOK, a.generator.status())
+		_, status := a.designService(sid)
+		jsonResponse(w, http.StatusOK, status)
 	case http.MethodPut:
 		var input routerConfiguration
 		if !decode(w, r, &input) {
@@ -244,20 +280,7 @@ func (a *app) testOpenRouter(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
-	g := a.router.generator(conn)
-	g.maxCompletionTokens = 128
-	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
-	defer cancel()
-	response, err := g.completeText(ctx, "Return the word READY as plain text.", "Test the model connection.")
-	if errors.Is(err, errIncompleteDesign) && ctx.Err() == nil {
-		g.maxCompletionTokens = 2048
-		response, err = g.completeText(ctx, "Return the word READY as plain text.", "Test the model connection.")
-	}
-	if err != nil || !strings.EqualFold(strings.TrimSpace(response), "READY") {
-		fail(w, apiError{http.StatusBadGateway, routerFailure(err, "The model did not complete the text test. Try another OpenRouter model.")})
-		return
-	}
-	jsonResponse(w, http.StatusOK, map[string]bool{"ok": true})
+	a.router.generator(conn).testConnection(w, r)
 }
 
 type upstreamError struct{ status int }
@@ -273,23 +296,27 @@ func routerFailure(err error, fallback string) string {
 	if errors.Is(err, errInFlight) {
 		return errInFlight.Error()
 	}
+	return generationFailure("OpenRouter", err, fallback)
+}
+
+func generationFailure(provider string, err error, fallback string) string {
 	var upstream upstreamError
 	if errors.As(err, &upstream) {
 		switch upstream.status {
 		case http.StatusUnauthorized, http.StatusForbidden:
-			return "OpenRouter rejected this API key or its permissions."
+			return provider + " rejected this API key or its permissions."
 		case http.StatusPaymentRequired:
-			return "OpenRouter reports insufficient credits for this request."
+			return provider + " reports insufficient credits for this request."
 		case http.StatusTooManyRequests:
-			return "OpenRouter rate-limited the request. Try again in a moment."
+			return provider + " rate-limited the request. Try again in a moment."
 		case http.StatusBadRequest, http.StatusNotFound:
-			return "OpenRouter could not route this request. Check the model ID or choose another text model."
+			return provider + " could not route this request. Check the model ID or choose another text model."
 		case http.StatusServiceUnavailable:
-			return "OpenRouter has no available route for this model. Try another model."
+			return provider + " has no available route for this model. Try another model."
 		}
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
-		return "OpenRouter took too long to respond. Try again or choose another model."
+		return provider + " took too long to respond. Try again or choose another model."
 	}
 	return fallback
 }

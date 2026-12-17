@@ -12,8 +12,25 @@ import (
 
 type savedRouterConnection struct {
 	imageOptions
-	Model  string `json:"model"`
-	Secret []byte `json:"secret"`
+	Provider string `json:"provider,omitempty"`
+	Model    string `json:"model"`
+	Secret   []byte `json:"secret"`
+}
+
+// Retain the original filename and authenticated data for existing installations.
+// Bind direct credentials to both their session and their provider.
+func connectionAAD(sid, provider string) []byte {
+	if provider == "" {
+		return []byte(sid)
+	}
+	return []byte(sid + "\x00" + provider)
+}
+
+func (s session) aiConnection() *savedRouterConnection {
+	if s.DirectAI != nil {
+		return s.DirectAI
+	}
+	return s.OpenRouter
 }
 
 // Store the encryption key separately from the workspace snapshot.
@@ -52,7 +69,7 @@ func (s *store) routerConnection(sid string) routerConnection {
 	s.view(scope{session: sid}, func(data snapshot) {
 		entry := data.Sessions[sid]
 		if entry.Expires.After(time.Now()) {
-			saved = entry.OpenRouter
+			saved = entry.aiConnection()
 		}
 	})
 	return s.decryptRouterConnection(sid, saved)
@@ -62,13 +79,13 @@ func (s *store) decryptRouterConnection(sid string, saved *savedRouterConnection
 	if saved == nil {
 		return routerConnection{}
 	}
-	conn := routerConnection{model: saved.Model, imageOptions: saved.imageOptions}
+	conn := routerConnection{provider: saved.Provider, model: saved.Model, imageOptions: saved.imageOptions}
 	encryption, err := s.routerCipher(false)
 	if err != nil || len(saved.Secret) < encryption.NonceSize() {
 		return conn
 	}
 	nonce, encrypted := saved.Secret[:encryption.NonceSize()], saved.Secret[encryption.NonceSize():]
-	key, err := encryption.Open(nil, nonce, encrypted, []byte(sid))
+	key, err := encryption.Open(nil, nonce, encrypted, connectionAAD(sid, saved.Provider))
 	if err == nil {
 		conn.key = string(key)
 	}
@@ -76,15 +93,24 @@ func (s *store) decryptRouterConnection(sid string, saved *savedRouterConnection
 }
 
 func (s *store) configureRouter(sid string, input *routerConfiguration) (routerConnection, error) {
+	return s.configureProvider(sid, "", input)
+}
+
+func (s *store) configureProvider(sid, provider string, input *routerConfiguration) (routerConnection, error) {
 	var conn routerConnection
 	err := s.change(scope{session: sid}, func(data *snapshot) error {
 		entry, ok := data.Sessions[sid]
-		if !ok {
+		if !ok || !entry.Expires.After(time.Now()) {
 			return apiError{http.StatusUnauthorized, "Your Studio session expired. Reload Studio to reconnect."}
+		}
+		saved := entry.aiConnection()
+		if input == nil && (saved == nil || saved.Provider != provider) {
+			return nil
 		}
 		if input != nil {
 			var err error
-			conn, err = input.connection(s.decryptRouterConnection(sid, entry.OpenRouter))
+			input.provider = provider
+			conn, err = input.connection(s.decryptRouterConnection(sid, saved))
 			if err != nil {
 				return err
 			}
@@ -96,9 +122,14 @@ func (s *store) configureRouter(sid string, input *routerConfiguration) (routerC
 			if _, err := rand.Read(nonce); err != nil {
 				return err
 			}
-			entry.OpenRouter = &savedRouterConnection{Model: conn.model, imageOptions: conn.imageOptions, Secret: encryption.Seal(nonce, nonce, []byte(conn.key), []byte(sid))}
+			next := &savedRouterConnection{Provider: provider, Model: conn.model, imageOptions: conn.imageOptions, Secret: encryption.Seal(nonce, nonce, []byte(conn.key), connectionAAD(sid, provider))}
+			if provider == "" {
+				entry.OpenRouter, entry.DirectAI = next, nil
+			} else {
+				entry.DirectAI, entry.OpenRouter = next, nil
+			}
 		} else {
-			entry.OpenRouter = nil
+			entry.OpenRouter, entry.DirectAI = nil, nil
 		}
 		data.Sessions[sid] = entry
 		return nil

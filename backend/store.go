@@ -16,6 +16,7 @@ type session struct {
 	Owner      string                 `json:"owner"`
 	Expires    time.Time              `json:"expires"`
 	OpenRouter *savedRouterConnection `json:"openRouter,omitempty"`
+	DirectAI   *savedRouterConnection `json:"directAI,omitempty"`
 }
 
 type projectRecord struct {

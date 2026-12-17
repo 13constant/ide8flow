@@ -47,7 +47,7 @@ func (a *app) acquireDesign(r *http.Request, g *generator, stream generationResp
 		return false
 	}
 	service, status := a.designService(sid)
-	if status.Reconnect || service.enabled() != g.enabled() || service.model != g.model || service.openRouter != g.openRouter || service.imageOptions != g.imageOptions {
+	if status.Reconnect || service.enabled() != g.enabled() || service.model != g.model || service.openRouter != g.openRouter || service.provider != g.provider || service.imageOptions != g.imageOptions {
 		a.releaseDesign()
 		stream.fail(apiError{http.StatusConflict, "Model settings changed while waiting. Check Settings and try again."})
 		return false

@@ -133,11 +133,11 @@ func TestGenerationStreamsActivityBeforeResult(t *testing.T) {
 func TestProviderFailureDuringStreaming(t *testing.T) {
 	frames := "data: {\"choices\":[{\"delta\":{\"content\":\"{\"}}]}\n\n" +
 		"data: {\"error\":{\"message\":\"test failure\"},\"choices\":[{\"finish_reason\":\"error\"}]}\n\n"
-	output, err := (generator{}).readOpenRouterStream(strings.NewReader(frames))
+	output, err := (generator{}).readDesignStream(strings.NewReader(frames))
 	if err == nil || output != "" {
 		t.Fatal("An interrupted provider stream produced a result")
 	}
-	if _, err := (generator{}).readOpenRouterStream(io.LimitReader(strings.NewReader(frames), 7)); err == nil {
+	if _, err := (generator{}).readDesignStream(io.LimitReader(strings.NewReader(frames), 7)); err == nil {
 		t.Fatal("A truncated provider stream produced a result")
 	}
 }
